@@ -1,0 +1,47 @@
+package com.CAPROJECT.demo.services;
+
+import com.CAPROJECT.demo.model.Cpu_State;
+import com.CAPROJECT.demo.model.Instruction_Structure;
+import org.springframework.stereotype.Service;
+
+@Service
+public class Execution {
+
+    private final BranchExecutor branchExecutor;
+    private final ITypeExecutor iTypeExecutor; // Injected for I-type operations
+
+    public Execution(BranchExecutor branchExecutor, ITypeExecutor iTypeExecutor) {
+        this.branchExecutor = branchExecutor;
+        this.iTypeExecutor = iTypeExecutor;
+    }
+
+    public void run(Cpu_State cpu) {
+        int executedCount = 0;
+
+        while (executedCount < 1000) {
+            Instruction_Structure instruction = cpu.fetchInstruction();
+            
+            if (instruction == null) {
+                break;
+            }
+
+            String opcode = instruction.getOpcode();
+
+            if (isIType(opcode)) {
+                iTypeExecutor.execute(instruction, cpu);
+            } else {
+                // Default handling fallback for B-type branches
+                branchExecutor.execute(instruction, cpu);
+            }
+            
+            executedCount++;
+        }
+    }
+
+    private boolean isIType(String opcode) {
+        return switch (opcode) {
+            case "addi", "slti", "sltiu", "xori", "ori", "andi", "slli", "srli", "srai" -> true;
+            default -> false;
+        };
+    }
+}
