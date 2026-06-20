@@ -8,11 +8,11 @@ import org.springframework.stereotype.Component;
 public class BranchExecutor {
 
     public boolean execute(Instruction_Structure instruction, Cpu_State cpu) {
-        String opcode = instruction.getOpcode();
+        String opcode = instruction.getopcode();
         
-        int value1 = cpu.readRegister(instruction.getRs1());
-        int value2 = cpu.readRegister(instruction.getRs2());
-        String label = instruction.getLabel();
+        int value1 = cpu.readRegister(instruction.getrs1());
+        int value2 = cpu.readRegister(instruction.getrs2());
+        String label = instruction.getlabel();
 
         boolean branchTaken = switch (opcode) {
             case "beq" -> value1 == value2;

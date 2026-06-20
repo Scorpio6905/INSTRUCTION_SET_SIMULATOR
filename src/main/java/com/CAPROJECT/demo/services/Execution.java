@@ -9,6 +9,7 @@ public class Execution {
 
     private final BranchExecutor branchExecutor;
     private final ITypeExecutor iTypeExecutor; // Injected for I-type operations
+    int maxAllowedInstructions = Integer.MAX_VALUE;
 
     public Execution(BranchExecutor branchExecutor, ITypeExecutor iTypeExecutor) {
         this.branchExecutor = branchExecutor;
@@ -18,14 +19,14 @@ public class Execution {
     public void run(Cpu_State cpu) {
         int executedCount = 0;
 
-        while (executedCount < 1000) {
+        while (executedCount < maxAllowedInstructions) {
             Instruction_Structure instruction = cpu.fetchInstruction();
             
             if (instruction == null) {
                 break;
             }
 
-            String opcode = instruction.getOpcode();
+            String opcode = instruction.getopcode();
 
             if (isIType(opcode)) {
                 iTypeExecutor.execute(instruction, cpu);
@@ -38,7 +39,7 @@ public class Execution {
         }
     }
 
-    private boolean isIType(String opcode) {
+    public boolean isIType(String opcode) {
         return switch (opcode) {
             case "addi", "slti", "sltiu", "xori", "ori", "andi", "slli", "srli", "srai" -> true;
             default -> false;

@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = 'http://localhost:8080/api/cpu';
+const API_BASE_URL = 'http://localhost:8080';
 
 export const executeProgram = async (sourceCode) => {
   try {
