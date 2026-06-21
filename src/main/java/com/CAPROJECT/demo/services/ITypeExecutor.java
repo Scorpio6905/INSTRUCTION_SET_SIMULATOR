@@ -20,16 +20,16 @@ public class ITypeExecutor {
             case "xori" -> rs1value ^ imm;
             case "ori"  -> rs1value | imm;
             case "andi" -> rs1value & imm;
-            case "slli" -> rs1value << (imm & 0x1F); // Shift amounts bounded to 5 bits (0-31)
+            case "slli" -> rs1value << (imm & 0x1F); // Shift amounts limited to 5 bits (0-31)
             case "srli" -> rs1value >>> (imm & 0x1F); // Logical right shift
             case "srai" -> rs1value >> (imm & 0x1F);  // Arithmetic right shift
             default -> throw new RuntimeException("Unsupported I-Type instruction: " + opcode);
         };
 
-        // Complete writeback step to destination register
+        // WriteBack to Destination Register
         cpu.writeRegister(rd, result);
         
-        // Advance to next sequential instruction
+        // Pc incremented to point to next sequential instruction
         cpu.incrementPc();
     }
 }

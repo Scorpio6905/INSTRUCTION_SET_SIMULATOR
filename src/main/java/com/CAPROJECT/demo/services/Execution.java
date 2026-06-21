@@ -8,12 +8,14 @@ import org.springframework.stereotype.Service;
 public class Execution {
 
     private final BranchExecutor branchExecutor;
+    private final MemoryExecutor memoryExecutor;
     private final ITypeExecutor iTypeExecutor; // Injected for I-type operations
     int maxAllowedInstructions = Integer.MAX_VALUE;
 
-    public Execution(BranchExecutor branchExecutor, ITypeExecutor iTypeExecutor) {
+    public Execution(BranchExecutor branchExecutor, ITypeExecutor iTypeExecutor, MemoryExecutor memoryExecutor) {
         this.branchExecutor = branchExecutor;
         this.iTypeExecutor = iTypeExecutor;
+        this.memoryExecutor = memoryExecutor;
     }
 
     public void run(Cpu_State cpu) {
@@ -27,8 +29,12 @@ public class Execution {
             }
 
             String opcode = instruction.getopcode();
+            
+            if (opcode.equals("sw") || opcode.equals("lw")) {
+                memoryExecutor.execute(instruction, cpu);
+            }
 
-            if (isIType(opcode)) {
+            else if (isIType(opcode)) {
                 iTypeExecutor.execute(instruction, cpu);
             } else {
                 // Default handling fallback for B-type branches
@@ -45,4 +51,5 @@ public class Execution {
             default -> false;
         };
     }
+
 }

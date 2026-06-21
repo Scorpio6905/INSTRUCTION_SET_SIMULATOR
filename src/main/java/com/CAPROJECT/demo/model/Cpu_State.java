@@ -59,9 +59,6 @@ public class Cpu_State {
         pc += 4;
     }
 
-    public void branchPc(int immediate) {
-        pc = pc + (immediate * 4);
-    }
 
     // ============================================
     // REGISTER METHODS
@@ -90,15 +87,20 @@ public class Cpu_State {
 
     public int[] getMemory() {
         return memory;
+
     }
 
     public int loadWord(int address) {
         return memory[address / 4];
     }
 
+  
+
     public void storeWord(int address, int value) {
         memory[address / 4] = value;
     }
+
+  
 
     // ============================================
     // INSTRUCTION MEMORY

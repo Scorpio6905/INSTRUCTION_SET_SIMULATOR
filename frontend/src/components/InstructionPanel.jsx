@@ -9,18 +9,31 @@ export default function InstructionPanel({ instructionMemory, currentPc }) {
     
     const opcode = ins.opcode ? ins.opcode.toLowerCase() : "";
 
-    // 1. ALWAYS check for B-type first! 
+    // 1. Check for B-type instructions first
     // If it has a valid label string, it's a branch instruction.
     if (ins.label && typeof ins.label === 'string' && ins.label.trim() !== "") {
       return `${opcode} x${ins.rs1}, x${ins.rs2}, ${ins.label}`;
     }
     
-    // 2. If it has no label, check if it's a valid I-type instruction
+    // 2. Explicitly catch Store Instructions (sw)
+    // Layout: sw rs2, offset(rs1) -> e.g., sw x1, 12(x0)
+    if (opcode === "sw") {
+      return `${opcode} x${ins.rs2 ?? 0}, ${ins.immediate ?? 0}(x${ins.rs1 ?? 0})`;
+    }
+
+    // 3. Explicitly catch Load Instructions (lw)
+    // Layout: lw rd, offset(rs1) -> e.g., lw x10, 0(x0)
+    if (opcode === "lw") {
+      return `${opcode} x${ins.rd ?? 0}, ${ins.immediate ?? 0}(x${ins.rs1 ?? 0})`;
+    }
+    
+    // 4. Normal I-type instructions (addi, etc.)
+    // Layout: addi rd, rs1, immediate -> e.g., addi x1, x0, 255
     if (ins.rd !== undefined && ins.rd !== null) {
       return `${opcode} x${ins.rd}, x${ins.rs1}, ${ins.immediate}`;
     }
     
-    // 3. Fallback structure just in case data is partially corrupt
+    // 5. Fallback structure just in case data is partially corrupt
     return `${opcode} x${ins.rs1 || 0}, x${ins.rs2 || 0}`;
   };
 

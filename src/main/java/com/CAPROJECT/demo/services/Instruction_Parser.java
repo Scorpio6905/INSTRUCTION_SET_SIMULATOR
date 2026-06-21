@@ -75,7 +75,25 @@ public class Instruction_Parser {
 
         String[] operands = bytes[1].split(",");
 
-        if (execution.isIType(opcode)) {
+       if (opcode.equals("sw") || opcode.equals("lw")) {
+            // Example: sw x1, 0(x0) -> operands[0] = "x1", operands[1] = "0(x0)"
+            int regnum = Integer.parseInt(operands[0].trim().replace("x", ""));
+            
+            if (opcode.equals("sw")) {
+                ins.setrs2(regnum); // The source register containing data to save
+            } else {
+                ins.setrd(regnum);  // The destination register to load data into
+            }
+
+            // Parse the "offset(rs1)" string block
+            String[] memparts = operands[1].split("\\(");
+            int offset = Integer.parseInt(memparts[0].trim()); // 0
+            int rs1 = Integer.parseInt(memparts[1].replace(")", "").trim().replace("x", "")); // 0
+            
+            ins.setimmediate(offset);
+            ins.setrs1(rs1);  }// The base pointer register inside parenthesis is rs1
+
+        else if (execution.isIType(opcode)) {
             // I-Type Layout: (e.g., addi x1, x2, 10)
             ins.setrd(Integer.parseInt(operands[0].trim().replace("x", "")));
             ins.setrs1(Integer.parseInt(operands[1].trim().replace("x", "")));
